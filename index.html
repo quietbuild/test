@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CookThis Recipe Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#B23A1F',
+            secondary: '#2D1810',
+            accent: '#E8A02C',
+          },
+          fontFamily: {
+            heading: ['Fraunces', 'sans-serif'],
+            body: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; color: #1F1611; background: #FDF8F1; margin: 0; }
+    h1, h2, h3, h4, h5, h6 { font-family: 'Fraunces', sans-serif; }
+    .animate-on-scroll { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .animate-on-scroll.visible { opacity: 1; transform: translateY(0); }
+    /* Layout guard: force all top-level elements to stack vertically */
+    body > header, body > section, body > footer, body > nav,
+    #lp-root > header, #lp-root > section, #lp-root > footer, #lp-root > nav {
+      display: block !important;
+      width: 100% !important;
+      float: none !important;
+    }
+    #lp-root {
+      display: flex !important;
+      flex-direction: column !important;
+      width: 100% !important;
+      overflow-x: hidden !important;
+    }
+  </style>
+</head>
+<body style="display:block; width:100%; margin:0; padding:0;">
+<div id="lp-root">
+<header class="sticky top-0 z-50 backdrop-blur-xl bg-[#fdf6e3]/85 border-b border-[#2d5016]/15">
+  <nav class="max-w-7xl mx-auto px-6 sm:px-8 py-4 flex items-center justify-between">
+    <a href="#hero" class="flex items-center gap-2.5 group">
+      <div class="w-10 h-10 rounded-full bg-[#2d5016] flex items-center justify-center shadow-lg shadow-[#2d5016]/20 group-hover:rotate-12 transition-transform duration-500">
+        <i data-lucide="chef-hat" class="w-5 h-5 text-[#fdf6e3]"></i>
+      </div>
+      <span style="font-family: 'Fraunces', serif;" class="text-2xl font-bold text-[#2b2416] tracking-tight">Savora</span>
+    </a>
+
+    <div class="hidden md:flex items-center gap-8">
+      <a href="#categories" style="font-family: 'Nunito', sans-serif;" class="text-sm font-semibold text-[#2b2416] hover:text-[#2d5016] transition-colors">Categories</a>
+      <a href="#search" style="font-family: 'Nunito', sans-serif;" class="text-sm font-semibold text-[#2b2416] hover:text-[#2d5016] transition-colors">Search</a>
+      <a href="#recipe-of-the-day" style="font-family: 'Nunito', sans-serif;" class="text-sm font-semibold text-[#2b2416] hover:text-[#2d5016] transition-colors">Recipe of the Day</a>
+      <a href="#collections" style="font-family: 'Nunito', sans-serif;" class="text-sm font-semibold text-[#2b2416] hover:text-[#2d5016] transition-colors">Collections</a>
+      <a href="#newsletter" style="font-family: 'Nunito', sans-serif;" class="text-sm font-semibold text-[#2b2416] hover:text-[#2d5016] transition-colors">Newsletter</a>
+      <a href="#newsletter" style="font-family: 'Nunito', sans-serif;" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2d5016] text-[#fdf6e3] text-sm font-bold hover:bg-[#c8553d] transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5">
+        Subscribe
+        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </a>
+    </div>
+
+    <button id="mobile-menu-btn" class="md:hidden p-2 text-[#2b2416]" aria-label="Toggle menu">
+      <i data-lucide="menu" class="w-6 h-6"></i>
+    </button>
+  </nav>
+
+  <div id="mobile-menu" class="hidden md:hidden bg-[#fdf6e3] border-t border-[#2d5016]/15 px-6 py-6 space-y-4">
+    <a href="#categories" style="font-family: 'Nunito', sans-serif;" class="block text-[#2b2416] font-semibold hover:text-[#2d5016]">Categories</a>
+    <a href="#search" style="font-family: 'Nunito', sans-serif;" class="block text-[#2b2416] font-semibold hover:text-[#2d5016]">Search</a>
+    <a href="#recipe-of-the-day" style="font-family: 'Nunito', sans-serif;" class="block text-[#2b2416] font-semibold hover:text-[#2d5016]">Recipe of the Day</a>
+    <a href="#collections" style="font-family: 'Nunito', sans-serif;" class="block text-[#2b2416] font-semibold hover:text-[#2d5016]">Collections</a>
+    <a href="#newsletter" style="font-family: 'Nunito', sans-serif;" class="block text-[#2b2416] font-semibold hover:text-[#2d5016]">Newsletter</a>
+    <a href="#newsletter" style="font-family: 'Nunito', sans-serif;" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2d5016] text-[#fdf6e3] text-sm font-bold">Subscribe <i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+  </div>
+
+  <script>
+    (function(){
+      var btn = document.getElementById('mobile-menu-btn');
+      var menu = document.getElementById('mobile-menu');
+      if(btn && menu){ btn.addEventListener('click', function(){ menu.classList.toggle('hidden'); }); }
+    })();
+  </script>
+</header>
+
+<section id="hero" class="relative overflow-hidden bg-[#fdf6e3]">
+  <div aria-hidden="true" class="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-[#f4a261]/25 blur-3xl"></div>
+  <div aria-hidden="true" class="absolute bottom-0 right-0 w-96 h-96 rounded-full bg-[#c8553d]/15 blur-3xl"></div>
+
+  <div class="relative max-w-7xl mx-auto px-6 sm:px-8 py-20 md:py-28 lg:py-32">
+    <div class="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+
+      <div class="space-y-8">
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#c8553d]/10 border border-[#c8553d]/25">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#c8553d] opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-[#c8553d]"></span>
+          </span>
+          <span style="font-family: 'Nunito', sans-serif;" class="text-xs font-bold uppercase tracking-wider text-[#c8553d]">5,000+ Recipes · Free Forever</span>
+        </div>
+
+        <h1 style="font-family: 'Fraunces', serif;" class="text-5xl md:text-6xl lg:text-7xl font-bold text-[#2b2416] leading-[1.05] tracking-tight">
+          Cook Something
+          <span class="italic text-[#c8553d]">Extraordinary</span>
+          Today
+        </h1>
+
+        <p style="font-family: 'Nunito', sans-serif;" class="text-lg leading-relaxed text-[#2b2416]/80 max-w-xl">
+          Discover thousands of recipes from every corner of the world — breakfasts, dinners, desserts, air fryer meals, high-protein plans, budget dinners and more. Filter by ingredients you already have, dietary goals, or time. Just type and start cooking.
+        </p>
+
+        <div class="relative max-w-xl">
+          <div class="flex items-center gap-2 p-2 bg-white rounded-2xl shadow-xl shadow-[#2b2416]/10 border border-[#2d5016]/10 focus-within:ring-2 focus-within:ring-[#2d5016]/30 transition-all">
+            <div class="pl-3 text-[#2d5016]">
+              <i data-lucide="search" class="w-5 h-5"></i>
+            </div>
+            <input type="text" placeholder="Search 5,000+ recipes or ingredients..." style="font-family: 'Nunito', sans-serif;" class="flex-1 bg-transparent outline-none text-[#2b2416] placeholder-[#2b2416]/40 py-3 px-2 text-base" />
+            <button class="hidden sm:inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#2d5016] text-[#fdf6e3] text-sm font-bold hover:bg-[#c8553d] transition-all shadow-md hover:shadow-lg">
+              Search
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <p style="font-family: 'Nunito', sans-serif;" class="text-xs text-[#2b2416]/60 mt-3 pl-2">
+            <span class="text-[#c8553d] font-bold">Trending:</span> Air fryer wings · High-protein bowls · 30-min pasta · Vegan desserts
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 pt-2">
+          <a href="#ingredient-finder" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#2d5016] text-[#fdf6e3] font-bold hover:bg-[#c8553d] transition-all duration-300 shadow-lg hover:-translate-y-0.5">
+            <i data-lucide="sparkles" class="w-4 h-4 text-[#f4a261]"></i>
+            What Can I Cook?
+          </a>
+          <a href="#recipe-of-the-day" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border-2 border-[#2d5016]/25 text-[#2d5016] font-bold hover:border-[#2d5016] hover:bg-[#2d5016]/5 transition-all">
+            <i data-lucide="play-circle" class="w-4 h-4"></i>
+            Recipe of the Day
+          </a>
+        </div>
+
+        <div class="flex items-center gap-6 pt-4 border-t border-[#2d5016]/15">
+          <div>
+            <div style="font-family: 'Fraunces', serif;" class="text-2xl font-bold text-[#2d5016]">5,000+</div>
+            <div style="font-family: 'Nunito', sans-serif;" class="text-xs text-[#2b2416]/60 uppercase tracking-wide font-semibold">Recipes</div>
+          </div>
+          <div class="w-px h-10 bg-[#2d5016]/20"></div>
+          <div>
+            <div style="font-family: 'Fraunces', serif;" class="text-2xl font-bold text-[#2d5016]">30+</div>
+            <div style="font-family: 'Nunito', sans-serif;" class="text-xs text-[#2b2416]/60 uppercase tracking-wide font-semibold">Categories</div>
+          </div>
+          <div class="w-px h-10 bg-[#2d5016]/20"></div>
+          <div>
+            <div style="font-family: 'Fraunces', serif;" class="text-2xl font-bold text-[#2d5016]">100%</div>
+            <div style="font-family: 'Nunito', sans-serif;" class="text-xs text-[#2b2416]/60 uppercase tracking-wide font-semibold">Free</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative">
+        <div class="absolute -inset-4 bg-gradient-to-br from-[#f4a261]/35 via-[#c8553d]/20 to-transparent rounded-[2.5rem] blur-2xl"></div>
+
+        <div class="relative rounded-[2rem] overflow-hidden shadow-2xl shadow-[#2b2416]/25 aspect-[4/5] bg-[#2b2416]">
+          <img src="https://zgnpmogdjnnhpwewavnr.supabase.co/storage/v1/object/public/project-images/181d203a-549e-4ed6-ae0b-eb369146f652/349f3b6e-18b2-452c-bf77-4bbe80f8c060.png" alt="Diverse global recipe spread featuring pasta, fresh salads, grain bowls, roasted vegetables, artisan bread and desserts arranged on a rustic wooden table in warm editorial food photography style" class="w-full h-full object-cover" loading="lazy" />
+
+          <div class="absolute top-5 left-5 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#fdf6e3]/95 backdrop-blur-sm shadow-lg">
+            <i data-lucide="flame" class="w-3.5 h-3.5 text-[#c8553d]"></i>
+            <span style="font-family: 'Nunito', sans-serif;" class="text-xs font-bold text-[#2d5016]">Trending Worldwide</span>
+          </div>
+        </div>
+
+        <div class="hidden md:block absolute -left-8 top-16 bg-[#fdf6e3] rounded-2xl shadow-xl shadow-[#2b2416]/15 p-4 border border-[#2d5016]/10 max-w-[220px] rotate-[-4deg] hover:rotate-0 transition-transform duration-500">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-[#f4a261]/25 flex items-center justify-center">
+              <i data-lucide="clock" class="w-5 h-5 text-[#c8553d]"></i>
+            </div>
+            <div>
+              <div style="font-family: 'Fraunces', serif;" class="text-lg font-bold text-[#2d5016] leading-none">25 min</div>
+              <div style="font-family: 'Nunito', sans-serif;" class="text-xs text-[#2b2416]/70 mt-1">Quick weeknight meals</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hidden md:block absolute -right-6 bottom-12 bg-[#fdf6e3] rounded-2xl shadow-xl shadow-[#2b2416]/15 p-4 border border-[#2d5016]/10 max-w-[240px] rotate-[3deg] hover:rotate-0 transition-transform duration-500">
+          <div class="flex items-center gap-1 mb-2">
+            <i data-lucide="star" class="w-4 h-4 text-[#f4a261] fill-[#f4a261]"></i>
+            <i data-lucide="star" class="w-4 h-4 text-[#f4a261] fill-[#f4a261]"></i>
+            <i data-lucide="star" class="w-4 h-4 text-[#f4a261] fill-[#f4a261]"></i>
+            <i data-lucide="star" class="w-4 h-4 text-[#f4a261] fill-[#f4a261]"></i>
+            <i data-lucide="star" class="w-4 h-4 text-[#f4a261] fill-[#f4a261]"></i>
+            <span style="font-family: 'Nunito', sans-serif;" class="text-xs font-bold text-[#2b2416] ml-1">4.9</span>
+          </div>
+          <p style="font-family: 'Fraunces', serif;" class="text-sm font-semibold text-[#2b2416] leading-snug">"My go-to for recipes from every cuisine!"</p>
+          <p style="font-family: 'Nunito', sans-serif;" class="text-xs text-[#2b2416]/60 mt-1">— Sarah K., home cook</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<script>
+    (function(){
+      var btn = document.getElementById('mobile-menu-btn');
+      var menu = document.getElementById('mobile-menu');
+      if(btn && menu){ btn.addEventListener('click', function(){ menu.classList.toggle('hidden'); }); }
+    })();
+  </script>
+
+<section id="categories" class="py-20 md:py-28 lg:py-32 bg-[#fdf6e3]">
+  <div class="max-w-6xl mx-auto px-6 sm:px-8">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between mb-14 gap-6 animate-on-scroll">
+      <div>
+        <span class="text-sm uppercase tracking-widest text-[#c8553d] font-semibold" style="font-family: 'Nunito', sans-serif;">Browse the Kitchen</span>
+        <h2 class="mt-3 text-4xl md:text-5xl lg:text-6xl text-[#2b2416] leading-tight" style="font-family: 'Fraunces', serif; font-weight: 600;">Every Craving,<br><em class="text-[#2d5016] font-normal">Every Cuisine.</em></h2>
+      </div>
+      <p class="text-lg leading-relaxed text-[#2b2416]/70 max-w-md" style="font-family: 'Nunito', sans-serif;">From quick 15-minute weeknight meals to slow-cooked comfort classics — pick your mood and start cooking.</p>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5">
+      <a href="#" class="group relative bg-white/60 backdrop-blur-sm border border-[#2d5016]/15 rounded-2xl p-6 hover:border-[#2d5016] hover:-translate-y-1 hover:shadow-xl hover:shadow-[#2d5016]/10 transition-all duration-300 animate-on-scroll">
+        <div class="w-12 h-12 rounded-xl bg-[#2d5016]/10 flex items-center justify-center mb-4 group-hover:bg-[#2d5016] transition-colors">
+          <i data-lucide="pizza" class="w-6 h-6 text-[#2d5016] group-hover:text-[#fdf6e3] transition-colors"></i>
+        </div>
+        <h3 class="text-lg text-[#2b2416] mb-1" style="font-family: 'Fraunces', serif; font-weight: 600;">Italian</h3>
+        <p class="text-sm text-[#2b2416]/60" style="font-family: 'Nunito', sans-serif;">620 recipes</p>
+      </a>
+
+      <a href="#" class="group relative bg-white/60 backdrop-blur-sm border border-[#2d5016]/15 rounded-2xl p-6 hover:border-[#c8553d] hover:-translate-y-1 hover:shadow-xl hover:shadow-[#c8553d]/10 transition-all duration-300 animate-on-scroll">
+        <div class="w-12 h-12 rounded-xl bg-[#c8553d]/15 flex items-center justify-center mb-4 group-hover:bg-[#c8553d] transition-colors">
+          <i data-lucide="flame" class="w-6 h-6 text-[#c8553d] group-hover:text-[#fdf6e3] transition-colors"></i>
+        </div>
+        <h3 class="text-lg text-[#2b2416] mb-1" style="font-family: 'Fraunces', serif; font-weight: 600;">Mexican</h3>
+        <p class="text-sm text-[#2b2416]/60" style="font-family: 'Nunito', sans-serif;">384 recipes</p>
+      </a>
+
+      <a href="#" class="group relative bg-white/60 backdrop-blur-sm border border-[#2d5016]/15 rounded-2xl p-6 hover:border-[#f4a261] hover:-translate-y-1 hover:shadow-xl hover:shadow-[#f4a261]/20 transition-all duration-300 animate-on-scroll">
+        <div class="w-12 h-12 rounded-xl bg-[#f4a261]/20 flex items-center justify-center mb-4 group-hover:bg-[#f4a261] transition-colors">
+          <i data-lucide="soup" class="w-6 h-6 text-[#c8553d] group-hover:text-[#fdf6e3] transition-colors"></i>
+        </div>
+        <h3 class="text-lg text-[#2b2416] mb-1" style="font-family: 'Fraunces', serif; font-weight: 600;">Asian</h3>
+        <p class="text-sm text-[#2b2416]/60" style="font-family: 'Nunito', sans-serif;">512 recipes</p>
+      </a>
+
+      <a href="#" class="group relative bg-white/60 backdrop-blur-sm border border-[#2d5016]/15 rounded-2xl p-6 hover:border-[#2d5016] hover:-translate-y-1 hover:shadow-xl hover:shadow-[#2d5016]/10 transition-all duration-300 animate-on-scroll">
+        <div class="w-12 h-12 rounded-xl bg-[#2d5016]/10 flex items-center justify-center mb-4 group-hover:bg-[#2d5016] transition-colors">
+          <i data-lucide="citrus" class="w-6 h-6 text-[#2d5016] group-hover:text-[#fdf6e3] transition-colors"></i>
+        </div>
+        <h3 class="text-lg text-[#2b2416] mb-1" style="font-family: 'Fraunces', serif; font-weight: 600;">Mediterranean</h3>
+        <p class="text-sm text-[#2b2416]/60" style="font-family: 'Nunito', sans-serif;">347 recipes</p>
+      </a>
+
+      <a href="#" class="group relative bg-white/60 backdrop-blur-sm border border-[#2d5016]/15 rounded-2xl p-6 hover:border-[#f4a261] hover:-translate-y-1 hover:shadow-xl hover:shadow-[#f4a261]/20 transition-all duration-300 animate-on-scroll">
+        <div class="w-12 h-12 rounded-xl bg-[#f4a261]/20 flex items-center justify-center mb-4 group-hover:bg-[#f4a261] transition-colors">
+          <i data-lucide="cake" class="w-6 h-6 text-[#c8553d] group-hover:text-[#fdf6e3] transition-colors"></i>
+        </div>
+        <h3 class="text-lg text-[#2b2416] mb-1" style="font-family: 'Fraunces', serif; font-weight: 600;">Desserts</h3>
+        <p class="text-sm text-[#2b2416]/60" style="font-family: 'Nunito', sans-serif;">524 recipes</p>
+      </a>
+
+      <a href="#" class="group relative bg-white/60 backdrop-blur-sm border border-[#2d5016]/15 rounded-2xl p-6 hover:border-[#f4a261] hover:-translate-y-1 hover:shadow-xl hover:shadow-[#f4a261]/20 transition-all duration-300 animate-on-scroll">
+        <div class="w-12 h-12 rounded-xl bg-[#f4a261]/20 flex items-center justify-center mb-4 group-hover:bg-[#f4a261] transition-colors">
+          <i data-lucide="sunrise" class="w-6 h-6 text-[#c8553d] group-hover:text-[#fdf6e3] transition-colors"></i>
+        </div>
+        <h3 class="text-lg text-[#2b2416] mb-1" style="font-family: 'Fraunces', serif; font-weight: 600;">Breakfast</h3>
+        <p class="text-sm text-[#2b2416]/60" style="font-family: 'Nunito', sans-serif;">387 recipes</p>
+      </a>
+
+      <a href="#" class="group relative bg-white/60 backdrop-blur-sm border border-[#2d5016]/15 rounded-2xl p-6 hover:border-[#2d5016] hover:-translate-y-1 hover:shadow-xl hover:shadow-[#2d5016]/10 transition-all duration-300 animate-on-scroll">
+        <div class="w-12 h-12 rounded-xl bg-[#2d5016]/10 flex items-center justify-center mb-4 group-hover:bg-[#2d5016] transition-colors">
+          <i data-lucide="utensils" class="w-6 h-6 text-[#2d5016] group-hover:text-[#fdf6e3] transition-colors"></i>
+        </div>
+        <h3 class="text-lg text-[#2b2416] mb-1" style="font-family: 'Fraunces', serif; font-weight: 600;">Lunch</h3>
+        <p class="text-sm text-[#2b2416]/60" style="font-family: 'Nunito', sans-serif;">612 recipes</p>
+      </a>
+
+      <a href="#" class="group relative bg-white/60 backdrop-blur-sm border border-[#2d5016]/15 rounded-2xl p-6 hover:border-[#c8553d] hover:-translate-y-1 hover:shadow-xl hover:shadow-[#c8553d]/10 transition-all duration-300 animate-on-scroll">
+        <div class="w-12 h-12 rounded-xl bg-[#c8553d]/15 flex items-center justify-center mb-4 group-hover:bg-[#c8553d] transition-colors">
+          <i data-lucide="moon" class="w-6 h-6 text-[#c8553d] group-hover:text-[#fdf6e3] transition-colors"></i>
+        </div>
+        <h3 class="text-lg text-[#2b2416] mb-1" style="font-family: 'Fraunces', serif; font-weight: 600;">Dinner</h3>
+        <p class="text-sm text-[#2b2416]/60" style="font-family: 'Nunito', sans-serif;">729 recipes</p>
+      </a>
+
+      <a href="#" class="group relative bg-white/60 backdrop-blur-sm border border-[#2d5016]/15 rounded-2xl p-6 hover:border-[#f4a261] hover:-translate-y-1 hover:shadow-xl hover:shadow-[#f4a261]/20 transition-all duration-300 animate-on-scroll">
+        <div class="w-12 h-12 rounded-xl bg-[#f4a261]/20 flex items-center justify-center mb-4 group-hover:bg-[#f4a261] transition-colors">
+          <i data-lucide="cookie" class="w-6 h-6 text-[#c8553d] group-hover:text-[#fdf6e3] transition-colors"></i>
+        </div>
+        <h3 class="text-lg text-[#2b2416] mb-1" style="font-family: 'Fraunces', serif; font-weight: 600;">Snacks</h3>
+        <p class="text-sm text-[#2b2416]/60" style="font-family: 'Nunito', sans-serif;">298 recipes</p>
+      </a>
+
+      <a href="#" class="group relative bg-white/60 backdrop-blur-sm border border-[#2d5016]/15 rounded-2xl p-6 hover:border-[#c8553d] hover:-translate-y-1 hover:shadow-xl hover:shadow-[#c8553d]/10 transition-all duration-300 animate-on-scroll">
+        <div class="w-12 h-12 rounded-xl bg-[#c8553d]/15 flex items-center justify-center mb-4 group-hover:bg-[#c8553d] transition-colors">
+          <i data-lucide="coffee" class="w-6 h-6 text-[#c8553d] group-hover:text-[#fdf6e3] transition-colors"></i>
+        </div>
+        <h3 class="text-lg text-[#2b2416] mb-1" style="font-family: 'Fraunces', serif; font-weight: 600;">Drinks</h3>
+        <p class="text-sm text-[#2b2416]/60" style="font-family: 'Nunito', sans-serif;">184 recipes</p>
+      </a>
+
+      <a href="#" class="group relative bg-white/60 backdrop-blur-sm border border-[#2d5016]/15 rounded-2xl p-6 hover:border-[#2d5016] hover:-translate-y-1 hover:shadow-xl hover:shadow-[#2d5016]/10 transition-all duration-300 animate-on-scroll">
+        <div class="w-12 h-12 rounded-xl bg-[#2d5016]/10 flex items-center justify-center mb-4 group-hover:bg-[#2d5016] transition-colors">
+          <i data-lucide="salad" class="w-6 h-6 text-[#2d5016] group-hover:text-[#fdf6e3] transition-colors"></i>
+        </div>
+        <h3 class="text-lg text-[#2b2416] mb-1" style="font-family: 'Fraunces', serif; font-weight: 600;">Vegetarian</h3>
+        <p class="text-sm text-[#2b2416]/60" style="font-family: 'Nunito', sans-serif;">456 recipes</p>
+      </a>
+
+      <a href="#" class="group relative bg-white/60 backdrop-blur-sm border border-[#2d5016]/15 rounded-2xl p-6 hover:border-[#2d5016] hover:-translate-y-1 hover:shadow-xl hover:shadow-[#2d5016]/10 transition-all duration-300 animate-on-scroll">
+        <div class="w-12 h-12 rounded-xl bg-[#2d5016]/10 flex items-center justify-center mb-4 group-hover:bg-[#2d5016] transition-colors">
+          <i data-lucide="leaf" class="w-6 h-6 text-[#2d5016] group-hover:text-[#fdf6e3] transition-colors"></i>
+        </div>
+        <h3 class="text-lg text-[#2b2416] mb-1" style="font-family: 'Fraunces', serif; font-weight: 600;">Vegan</h3>
+        <p class="text-sm text-[#2b2416]/60" style="font-family: 'Nunito', sans-serif;">271 recipes</p>
+      </a>
+
+      <a href="#" class="group relative bg-white/60 backdrop-blur-sm border border-[#2d5016]/15 rounded-2xl p-6 hover:border-[#c8553d] hover:-translate-y-1 hover:shadow-xl hover:shadow-[#c8553d]/10 transition-all duration-300 animate-on-scroll">
+        <div class="w-12 h-12 rounded-xl bg-[#c8553d]/15 flex items-center justify-center mb-4 group-hover:bg-[#c8553d] transition-colors">
+          <i data-lucide="wind" class="w-6 h-6 text-[#c8553d] group-hover:text-[#fdf6e3] transition-colors"></i>
+        </div>
+        <h3 class="text-lg text-[#2b2416] mb-1" style="font-family: 'Fraunces', serif; font-weight: 600;">Air Fryer</h3>
+        <p class="text-sm text-[#2b2416]/60" style="font-family: 'Nunito', sans-serif;">143 recipes</p>
+      </a>
+
+      <a href="#" class="group relative bg-white/60 backdrop-blur-sm border border-[#2d5016]/15 rounded-2xl p-6 hover:border-[#f4a261] hover:-translate-y-1 hover:shadow-xl hover:shadow-[#f4a261]/20 transition-all duration-300 animate-on-scroll">
+        <div class="w-12 h-12 rounded-xl bg-[#f4a261]/20 flex items-center justify-center mb-4 group-hover:bg-[#f4a261] transition-colors">
+          <i data-lucide="cooking-pot" class="w-6 h-6 text-[#c8553d] group-hover:text-[#fdf6e3] transition-colors"></i>
+        </div>
+        <h3 class="text-lg text-[#2b2416] mb-1" style="font-family: 'Fraunces', serif; font-weight: 600;">Instant Pot</h3>
+        <p class="text-sm text-[#2b2416]/60" style="font-family: 'Nunito', sans-serif;">198 recipes</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="py-20 md:py-28 lg:py-32 bg-[#fdf6e3] relative overflow-hidden">
+  <div class="absolute top-0 right-0 w-96 h-96 bg-[#c8553d]/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+  <div class="absolute bottom-0 left-0 w-96 h-96 bg-[#f4a261]/15 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2"></div>
+  
+  <div class="max-w-6xl mx-auto px-6 sm:px-8 relative">
+    <div class="text-center max-w-3xl mx-auto mb-16 animate-on-scroll">
+      <span class="inline-block text-sm uppercase tracking-widest text-[#c8553d] font-semibold mb-4" style="font-family: 'Nunito', sans-serif;">✦ Platform Features</span>
+      <h2 class="text-4xl md:text-5xl lg:text-6xl text-[#2b2416] leading-tight mb-6" style="font-family: 'Fraunces', serif; font-weight: 600;">Every Tool You Need,<br><em class="text-[#2d5016] font-normal">All In One Kitchen.</em></h2>
+      <p class="text-lg leading-relaxed text-[#2b2416]/70" style="font-family: 'Nunito', sans-serif;">5,000+ recipes from around the world — with smart tools, scaling, timers, and shopping lists built right in.</p>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-6 mb-6">
+      <div class="lg:col-span-2 bg-gradient-to-br from-[#2d5016] to-[#1f3a0f] rounded-3xl p-8 md:p-12 relative overflow-hidden group hover:scale-[1.01] transition-transform duration-500 animate-on-scroll">
+        <div class="absolute top-6 right-6 flex gap-2 flex-wrap max-w-xs justify-end">
+          <span class="px-3 py-1 rounded-full bg-[#fdf6e3]/15 backdrop-blur text-xs text-[#fdf6e3]" style="font-family: 'Nunito', sans-serif;">🥔 Potato</span>
+          <span class="px-3 py-1 rounded-full bg-[#fdf6e3]/15 backdrop-blur text-xs text-[#fdf6e3]" style="font-family: 'Nunito', sans-serif;">🧅 Onion</span>
+          <span class="px-3 py-1 rounded-full bg-[#fdf6e3]/15 backdrop-blur text-xs text-[#fdf6e3]" style="font-family: 'Nunito', sans-serif;">🍅 Tomato</span>
+          <span class="px-3 py-1 rounded-full bg-[#f4a261] text-xs text-[#2b2416] font-semibold" style="font-family: 'Nunito', sans-serif;">+ 3 more</span>
+        </div>
+        <div class="max-w-xl">
+          <div class="w-14 h-14 rounded-2xl bg-[#fdf6e3]/15 backdrop-blur flex items-center justify-center mb-6">
+            <i data-lucide="sparkles" class="w-7 h-7 text-[#f4a261]"></i>
+          </div>
+          <h3 class="text-3xl md:text-4xl text-[#fdf6e3] mb-4" style="font-family: 'Fraunces', serif; font-weight: 600;">"I Have These Ingredients" — Recipe Finder</h3>
+          <p class="text-[#fdf6e3]/85 text-lg leading-relaxed mb-6" style="font-family: 'Nunito', sans-serif;">Add what's in your pantry and instantly discover matches from 5,000+ recipes across 30+ categories — Breakfast, Dinner, Vegan, Air Fryer, High Protein, Budget Meals and more. No wasted food, no last-minute grocery runs.</p>
+          <div class="inline-flex items-center gap-2 text-[#f4a261] font-semibold" style="font-family: 'Nunito', sans-serif;">
+            Try the Ingredient Matcher <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="bg-white/60 backdrop-blur border border-[#2d5016]/15 rounded-2xl p-6 hover:bg-white hover:border-[#2d5016]/40 hover:shadow-lg transition-all duration-300 animate-on-scroll">
+        <div class="w-12 h-12 rounded-xl bg-[#2d5016]/10 flex items-center justify-center mb-5">
+          <i data-lucide="search" class="w-6 h-6 text-[#2d5016]"></i>
+        </div>
+        <h3 class="text-xl text-[#2b2416] mb-2" style="font-family: 'Fraunces', serif; font-weight: 600;">Advanced Search</h3>
+        <p class="text-sm text-[#2b2416]/70 leading-relaxed" style="font-family: 'Nunito', sans-serif;">Autocomplete search with smart filters, sorting by newest, popular, trending & prep time.</p>
+      </div>
+
+      <div class="bg-white/60 backdrop-blur border border-[#2d5016]/15 rounded-2xl p-6 hover:bg-white hover:border-[#2d5016]/40 hover:shadow-lg transition-all duration-300 animate-on-scroll">
+        <div class="w-12 h-12 rounded-xl bg-[#2d5016]/10 flex items-center justify-center mb-5">
+          <i data-lucide="scaling" class="w-6 h-6 text-[#2d5016]"></i>
+        </div>
+        <h3 class="text-xl text-[#2b2416] mb-2" style="font-family: 'Fraunces', serif; font-weight: 600;">Recipe Scaling</h3>
+        <p class="text-sm text-[#2b2416]/70 leading-relaxed" style="font-family: 'Nunito', sans-serif;">Scale servings from 1 to 8 with instant metric ↔ imperial unit conversion.</p>
+      </div>
+
+      <div class="bg-white/60 backdrop-blur border border-[#2d5016]/15 rounded-2xl p-6 hover:bg-white hover:border-[#2d5016]/40 hover:shadow-lg transition-all duration-300 animate-on-scroll">
+        <div class="w-12 h-12 rounded-xl bg-[#2d5016]/10 flex items-center justify-center mb-5">
+          <i data-lucide="timer" class="w-6 h-6 text-[#2d5016]"></i>
+        </div>
+        <h3 class="text-xl text-[#2b2416] mb-2" style="font-family: 'Fraunces', serif; font-weight: 600;">Timers & Progress</h3>
+        <p class="text-sm text-[#2b2416]/70 leading-relaxed" style="font-family: 'Nunito', sans-serif;">Built-in cooking timers, step-by-step progress tracker and ingredient checklist.</p>
+      </div>
+
+      <div class="bg-white/60 backdrop-blur border border-[#2d5016]/15 rounded-2xl p-6 hover:bg-white hover:border-[#2d5016]/40 hover:shadow-lg transition-all duration-300 animate-on-scroll">
+        <div class="w-12 h-12 rounded-xl bg-[#2d5016]/10 flex items-center justify-center mb-5">
+          <i data-lucide="shopping-cart" class="w-6 h-6 text-[#2d5016]"></i>
+        </div>
+        <h3 class="text-xl text-[#2b2416] mb-2" style="font-family: 'Fraunces', serif; font-weight: 600;">Shopping Lists</h3>
+        <p class="text-sm text-[#2b2416]/70 leading-relaxed" style="font-family: 'Nunito', sans-serif;">Auto-generate shopping lists from any recipe — print, save or take to the store.</p>
+      </div>
+
+      <div class="bg-white/60 backdrop-blur border border-[#2d5016]/15 rounded-2xl p-6 hover:bg-white hover:border-[#2d5016]/40 hover:shadow-lg transition-all duration-300 animate-on-scroll">
+        <div class="w-12 h-12 rounded-xl bg-[#2d5016]/10 flex items-center justify-center mb-5">
+          <i data-lucide="activity" class="w-6 h-6 text-[#2d5016]"></i>
+        </div>
+        <h3 class="text-xl text-[#2b2416] mb-2" style="font-family: 'Fraunces', serif; font-weight: 600;">Nutrition Facts</h3>
+        <p class="text-sm text-[#2b2416]/70 leading-relaxed" style="font-family: 'Nunito', sans-serif;">Full macros, calories, tips, substitutions, storage & reheating on every recipe.</p>
+      </div>
+
+      <div class="bg-white/60 backdrop-blur border border-[#2d5016]/15 rounded-2xl p-6 hover:bg-white hover:border-[#2d5016]/40 hover:shadow-lg transition-all duration-300 animate-on-scroll">
+        <div class="w-12 h-12 rounded-xl bg-[#2d5016]/10 flex items-center justify-center mb-5">
+          <svg class="w-6 h-6 text-[#2d5016]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg>
+        </div>
+        <h3 class="text-xl text-[#2b2416] mb-2" style="font-family: 'Fraunces', serif; font-weight: 600;">Video Tutorials</h3>
+        <p class="text-sm text-[#2b2416]/70 leading-relaxed" style="font-family: 'Nunito', sans-serif;">Every recipe includes a curated high-quality YouTube cooking video to guide you.</p>
+      </div>
+
+      <div class="bg-white/60 backdrop-blur border border-[#2d5016]/15 rounded-2xl p-6 hover:bg-white hover:border-[#2d5016]/40 hover:shadow-lg transition-all duration-300 animate-on-scroll">
+        <div class="w-12 h-12 rounded-xl bg-[#2d5016]/10 flex items-center justify-center mb-5">
+          <i data-lucide="bookmark" class="w-6 h-6 text-[#2d5016]"></i>
+        </div>
+        <h3 class="text-xl text-[#2b2416] mb-2" style="font-family: 'Fraunces', serif; font-weight: 600;">Favorites & Collections</h3>
+        <p class="text-sm text-[#2b2416]/70 leading-relaxed" style="font-family: 'Nunito', sans-serif;">Bookmark recipes, build collections, view recently viewed & discover a random recipe.</p>
+      </div>
+
+      <div class="bg-white/60 backdrop-blur border border-[#2d5016]/15 rounded-2xl p-6 hover:bg-white hover:border-[#2d5016]/40 hover:shadow-lg transition-all duration-300 animate-on-scroll">
+        <div class="w-12 h-12 rounded-xl bg-[#2d5016]/10 flex items-center justify-center mb-5">
+          <i data-lucide="printer" class="w-6 h-6 text-[#2d5016]"></i>
+        </div>
+        <h3 class="text-xl text-[#2b2416] mb-2" style="font-family: 'Fraunces', serif; font-weight: 600;">Print & Offline</h3>
+        <p class="text-sm text-[#2b2416]/70 leading-relaxed" style="font-family: 'Nunito', sans-serif;">Clean printable recipes plus full offline support — cook anywhere, anytime.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="py-20 md:py-28 lg:py-32 bg-[#fdf6e3]" style="font-family: 'Nunito', sans-serif;">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <div class="max-w-4xl mx-auto px-6 sm:px-8">
+    <div class="text-center mb-12">
+      <p class="text-sm uppercase tracking-widest text-[#c8553d] font-semibold mb-4">Say Hello</p>
+      <h2 class="text-4xl md:text-5xl lg:text-6xl font-bold text-[#2b2416] leading-tight" style="font-family: 'Fraunces', serif;">Get In Touch</h2>
+      <div class="flex items-center justify-center gap-3 mt-6">
+        <span class="h-px w-12 bg-[#f4a261]"></span>
+        <span class="w-2 h-2 rounded-full bg-[#f4a261]"></span>
+        <span class="h-px w-12 bg-[#f4a261]"></span>
+      </div>
+      <p class="mt-8 text-lg leading-relaxed text-[#2b2416]/80 max-w-2xl mx-auto">Have a recipe suggestion, cooking question, or partnership inquiry? We'd love to hear from home cooks and food lovers around the world. Send us a message and our team will get back to you within 48 hours.</p>
+    </div>
+
+    <div class="bg-white/60 backdrop-blur-sm rounded-2xl p-8 md:p-12 border border-[#f4a261]/30 shadow-sm">
+      <form id="contact-form" class="space-y-6">
+        <div>
+          <label for="name" class="block text-sm font-semibold text-[#2b2416] mb-2 uppercase tracking-wide">Name</label>
+          <input type="text" id="name" name="name" required placeholder="Your name" class="w-full px-4 py-3 bg-[#fdf6e3] border border-[#2b2416]/15 rounded-lg text-[#2b2416] placeholder-[#2b2416]/40 focus:outline-none focus:border-[#2d5016] focus:ring-2 focus:ring-[#2d5016]/20 transition">
+        </div>
+        <div>
+          <label for="email" class="block text-sm font-semibold text-[#2b2416] mb-2 uppercase tracking-wide">Email</label>
+          <input type="email" id="email" name="email" required placeholder="your@email.com" class="w-full px-4 py-3 bg-[#fdf6e3] border border-[#2b2416]/15 rounded-lg text-[#2b2416] placeholder-[#2b2416]/40 focus:outline-none focus:border-[#2d5016] focus:ring-2 focus:ring-[#2d5016]/20 transition">
+        </div>
+        <div>
+          <label for="message" class="block text-sm font-semibold text-[#2b2416] mb-2 uppercase tracking-wide">Message</label>
+          <textarea id="message" name="message" rows="5" required placeholder="Share your favorite recipe, ask a cooking question, or tell us how we can help..." class="w-full px-4 py-3 bg-[#fdf6e3] border border-[#2b2416]/15 rounded-lg text-[#2b2416] placeholder-[#2b2416]/40 focus:outline-none focus:border-[#2d5016] focus:ring-2 focus:ring-[#2d5016]/20 transition resize-none"></textarea>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-2">
+          <button type="submit" id="submit-btn" class="px-8 py-3.5 rounded-lg bg-[#2d5016] text-[#fdf6e3] font-semibold uppercase tracking-wide hover:bg-[#c8553d] transition-colors duration-300 shadow-sm">Send Message</button>
+          <p id="form-status" class="text-sm text-[#2b2416]/70"></p>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+<footer class="py-12 border-t-2 border-[#2d5016]/15" style="background-color: #fdf6e3; color: #2b2416; font-family: 'Nunito', sans-serif;">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <div class="max-w-6xl mx-auto px-6 sm:px-8">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+      <div class="flex flex-col gap-2">
+        <p style="font-family: 'Fraunces', serif;" class="text-2xl font-semibold text-[#2d5016]">Vrishab Varun</p>
+        <p class="text-sm text-[#2b2416]/70">© 2026 Vrishab Varun. All rights reserved.</p>
+      </div>
+      <div class="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
+        <a href="#about" class="text-[#2b2416] hover:text-[#c8553d] transition-colors duration-200">About</a>
+        <a href="#contact" class="text-[#2b2416] hover:text-[#c8553d] transition-colors duration-200">Contact</a>
+        <a href="#privacy" class="text-[#2b2416] hover:text-[#c8553d] transition-colors duration-200">Privacy Policy</a>
+        <a href="#terms" class="text-[#2b2416] hover:text-[#c8553d] transition-colors duration-200">Terms of Service</a>
+        <a href="#disclaimer" class="text-[#2b2416] hover:text-[#c8553d] transition-colors duration-200">Disclaimer</a>
+        <a href="#cookies" class="text-[#2b2416] hover:text-[#c8553d] transition-colors duration-200">Cookie Policy</a>
+      </div>
+    </div>
+    <div class="mt-8 pt-6 border-t border-[#2d5016]/10 flex items-center justify-center gap-2 text-xs text-[#2b2416]/60">
+      <span class="inline-block w-2 h-2 rounded-full bg-[#f4a261]"></span>
+      <span>Crafted with warmth in the kitchen</span>
+      <span class="inline-block w-2 h-2 rounded-full bg-[#c8553d]"></span>
+    </div>
+  </div>
+</footer>
+</div>
+
+<script>
+  lucide.createIcons();
+  
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.animate-on-scroll').forEach(el => observer.observe(el));
+
+  const contactForm = document.getElementById('contact-form');
+  const formStatus = document.getElementById('form-status');
+  const submitBtn = document.getElementById('submit-btn');
+  if (contactForm) {
+    contactForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const originalText = submitBtn.textContent;
+      submitBtn.textContent = 'Sending...';
+      submitBtn.disabled = true;
+      try {
+        const formData = new FormData(contactForm);
+        const response = await fetch('https://zgnpmogdjnnhpwewavnr.supabase.co/functions/v1/contact-form-submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            projectId: '{{PROJECT_ID}}',
+            name: formData.get('name'),
+            email: formData.get('email'),
+            message: formData.get('message')
+          })
+        });
+        const data = await response.json();
+        if (response.ok) {
+          formStatus.textContent = 'Message sent successfully!';
+          formStatus.className = 'text-sm text-green-600';
+          contactForm.reset();
+        } else {
+          formStatus.textContent = data.error || 'Failed to send message.';
+          formStatus.className = 'text-sm text-red-600';
+        }
+      } catch (error) {
+        formStatus.textContent = 'Network error. Please try again.';
+        formStatus.className = 'text-sm text-red-600';
+      } finally {
+        submitBtn.textContent = originalText;
+        submitBtn.disabled = false;
+      }
+    });
+  }
+</script>
+</body>
+</html>
